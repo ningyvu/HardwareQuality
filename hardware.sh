@@ -5139,7 +5139,6 @@ if [[ $ERRORcode -ne 0 ]];then
 echo -ne "\r$Font_B$Font_Red${swarn[$ERRORcode]}$Font_Suffix\n"
 exit $ERRORcode
 fi
-clear
 if [[ -n $IPV4 ]];then
 check_Hardware "$IPV4" 4
 else

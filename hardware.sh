@@ -289,7 +289,6 @@ smark[lmem]=6
 smark[ldisk]=4
 stail[stoday]="Hardware Checks Today: "
 stail[stotal]="; Total: "
-stail[thanks]=". Thanks for running xy scripts!"
 stail[link]="${Font_I}Report Link: $Font_U"
 ;;
 "cn")swarn[1]="错误：不支持的参数！"
@@ -477,7 +476,6 @@ smark[lmem]=5
 smark[ldisk]=5
 stail[stoday]="今日硬件检测量："
 stail[stotal]="；总检测量："
-stail[thanks]="。感谢使用xy系列脚本！"
 stail[link]="$Font_I报告链接：$Font_U"
 ;;
 *)echo -ne "ERROR: Language not supported!"
@@ -4173,7 +4171,7 @@ echo -ne "$(_center9 "$(_fmt_pct "${markinfo[disk_pct]}")")$RST\n"
 }
 show_tail(){
 echo -ne "\r$(printf '%80s'|tr ' ' '=')\n"
-echo -ne "\r$Font_I${stail[stoday]}${stail[today]}${stail[stotal]}${stail[total]}${stail[thanks]} $Font_Suffix\n"
+echo -ne "\r$Font_I${stail[stoday]}${stail[today]}${stail[stotal]}${stail[total]}$Font_Suffix\n"
 echo -e ""
 }
 get_opts(){
@@ -5117,11 +5115,8 @@ local hw_report=$(show_head
 [[ $mode_skip != *"6"* ]]&&show_disk
 [[ $mode_skip != *"7"* && $mode_fast != 1 && ($mode_skip != *3* || $mode_skip != *4* || $mode_skip != *5* || $mode_skip != *6*) ]]&&show_mark
 show_tail)
-local report_link=""
-[[ mode_json -eq 1 || mode_output -eq 1 || mode_privacy -eq 0 ]]&&save_json
-[[ mode_privacy -eq 0 ]]&&report_link=$(curl -$2 -s -X POST http://upload.check.place -d "type=hardware" --data-urlencode "json=$hwjson" --data-urlencode "content=$hw_report")
+[[ mode_json -eq 1 || mode_output -eq 1 ]]&&save_json
 [[ mode_json -eq 0 ]]&&echo -ne "\r$hw_report\n"
-[[ mode_json -eq 0 && mode_privacy -eq 0 && $report_link == *"https://Report.Check.Place/"* ]]&&echo -ne "\r${stail[link]}$report_link$Font_Suffix\n"
 [[ mode_json -eq 1 ]]&&echo -ne "\r$hwjson\n"
 echo -ne "\r\n"
 if [[ mode_output -eq 1 ]];then

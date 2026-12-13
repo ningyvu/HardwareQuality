@@ -5,7 +5,7 @@ current_bash_version=$(bash --version|head -n 1|awk -F ' ' '{for (i=1; i<=NF; i+
 if [ "$current_bash_version" = "0" ]||[ "$current_bash_version" = "1" ]||[ "$current_bash_version" = "2" ]||[ "$current_bash_version" = "3" ];then
 echo "ERROR: Bash version is lower than 4.0!"
 echo "Tips: Run the following script to automatically upgrade Bash."
-echo "bash <(curl -sL https://raw.githubusercontent.com/xykt/HardwareQuality/main/ref/upgrade_bash.sh)"
+echo "bash <(curl -sL https://raw.githubusercontent.com/ningyvu/HardwareQuality/main/ref/upgrade_bash.sh)"
 exit 0
 fi
 }
@@ -79,10 +79,8 @@ declare main_pid=$$
 declare PADDING=""
 declare rawgithub
 shelp_lines=(
-"HARDWARE QUALITY CHECK SCRIPT IP质量体检脚本"
-"Interactive Interface:  bash <(curl -sL Hardware.Check.Place) -EM"
-"交互界面：              bash <(curl -sL Hardware.Check.Place) -M"
-"Parameters 参数运行: bash <(curl -sL Hardware.Check.Place) [-d testdir] [-f] [-h] [-j] [-l language] [-n] [-o outputpath] [-p] [-x proxy] [-y] [-D] [-E] [-F] [-M] [-S chapters] [-V]"
+"HARDWARE QUALITY CHECK SCRIPT 硬件质量体检脚本"
+"Parameters 参数运行: bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) [-d testdir] [-f] [-h] [-j] [-l language] [-n] [-o outputpath] [-p] [-x proxy] [-y] [-D] [-E] [-F] [-S chapters] [-V]"
 "            -d /path/to/testdir/           Specify fio disk test directory            设置fio硬盘测试路径"
 "            -f                             No mask sensitive info on reports          报告不隐藏敏感信息"
 "            -h                             Help information                           帮助信息"
@@ -482,7 +480,7 @@ stail[link]="$Font_I报告链接：$Font_U"
 esac
 }
 countRunTimes(){
-local RunTimes=$(curl $CurlARG -s --max-time 10 "https://hits.xykt.de/hardware?action=hit" 2>&1)
+local RunTimes=$(curl $CurlARG -fsS --max-time 10 "https://nodequality.org/api/v1/hits/hardware?action=hit" 2>/dev/null)
 stail[today]=$(echo "$RunTimes"|jq '.daily')
 stail[total]=$(echo "$RunTimes"|jq '.total')
 }
@@ -753,17 +751,17 @@ local timeout=2
 local http_code
 http_code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout "$timeout" "$url" 2>/dev/null)
 if [[ $http_code == "204" ]];then
-rawgithub="https://github.com/xykt/HardwareQuality/raw/"
+rawgithub="https://github.com/ningyvu/HardwareQuality/raw/"
 return 0
 else
-rawgithub="https://testingcf.jsdelivr.net/gh/xykt/HardwareQuality@"
+rawgithub="https://testingcf.jsdelivr.net/gh/ningyvu/HardwareQuality@"
 return 1
 fi
 }
 get_ipv4(){
 local response
 IPV4=""
-local API_NET=("myip.check.place" "ip.sb" "ping0.cc" "icanhazip.com" "api64.ipify.org" "ifconfig.co" "ident.me")
+local API_NET=("https://nodequality.org/api/v1/ip" "ip.sb" "ping0.cc" "icanhazip.com" "api64.ipify.org" "ifconfig.co" "ident.me")
 for p in "${API_NET[@]}";do
 response=$(curl $CurlARG -s4 --max-time 2 "$p")
 if [[ $? -eq 0 && ! $response =~ error && -n $response ]];then
@@ -783,7 +781,7 @@ fi
 get_ipv6(){
 local response
 IPV6=""
-local API_NET=("myip.check.place" "ip.sb" "ping0.cc" "icanhazip.com" "api64.ipify.org" "ifconfig.co" "ident.me")
+local API_NET=("https://nodequality.org/api/v1/ip" "ip.sb" "ping0.cc" "icanhazip.com" "api64.ipify.org" "ifconfig.co" "ident.me")
 for p in "${API_NET[@]}";do
 response=$(curl $CurlARG -s6k --max-time 2 "$p")
 if [[ $? -eq 0 && ! $response =~ error && -n $response ]];then
@@ -2974,7 +2972,7 @@ fi
 done
 payload+="}"
 local resp
-resp=$(curl -fsS --max-time 10 -H "Content-Type: application/json" -d "$payload" https://mark.check.place 2>/dev/null)||return
+resp=$(curl -fsS --max-time 10 -H "Content-Type: application/json" -d "$payload" https://nodequality.org/api/v1/mark 2>/dev/null)||return
 for k in cpu gpu mem disk total;do
 if [[ -n ${markinfo[$k]} ]];then
 local pct
@@ -4295,9 +4293,9 @@ esac
 done
 if [[ $mode_menu -eq 1 ]];then
 if [[ $YY == "cn" ]];then
-eval "bash <(curl -sL https://Check.Place) -H"
+echo "交互界面暂不支持，请使用命令行参数运行（-h 查看帮助）。"
 else
-eval "bash <(curl -sL https://Check.Place) -EH"
+echo "Interactive menu is not supported in this fork. Run with -h for options."
 fi
 exit 0
 fi

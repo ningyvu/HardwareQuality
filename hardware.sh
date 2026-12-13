@@ -480,9 +480,7 @@ stail[link]="$Font_I报告链接：$Font_U"
 esac
 }
 countRunTimes(){
-local RunTimes=$(curl $CurlARG -fsS --max-time 10 "https://nodequality.org/api/v1/hits/hardware?action=hit" 2>/dev/null)
-stail[today]=$(echo "$RunTimes"|jq '.daily')
-stail[total]=$(echo "$RunTimes"|jq '.total')
+return 0
 }
 show_progress_bar(){
 show_progress_bar_ "$@" 1>&2
@@ -2961,25 +2959,6 @@ fi
 done
 markinfo[total]="$total"
 markinfo[count]="$count"
-local payload="{"
-local first=1
-for k in cpu gpu mem disk total;do
-if [[ -n ${markinfo[$k]} ]];then
-[[ $first -eq 0 ]]&&payload+=","
-payload+="\"${k}_score\":${markinfo[$k]}"
-first=0
-fi
-done
-payload+="}"
-local resp
-resp=$(curl -fsS --max-time 10 -H "Content-Type: application/json" -d "$payload" https://nodequality.org/api/v1/mark 2>/dev/null)||return
-for k in cpu gpu mem disk total;do
-if [[ -n ${markinfo[$k]} ]];then
-local pct
-pct=$(jq -r ".$k.percentile // empty" <<<"$resp")
-[[ -n $pct ]]&&markinfo["${k}_pct"]="$pct"
-fi
-done
 }
 show_os(){
 echo -ne "\r${sos[title]}\n"
@@ -4151,25 +4130,9 @@ echo -ne "  $OP+$RST  "
 echo -ne "$BOX$(_center9 "${markinfo[mem]:-N/A}")$RST"
 echo -ne "  $OP+$RST  "
 echo -ne "$BOX$(_center9 "${markinfo[disk]:-N/A}")$RST\n"
-_fmt_pct(){
-local v="${1:-N/A}"
-[[ $v != "N/A" ]]&&v="$v%"
-echo "$v"
-}
-echo -ne "\r$Font_Cyan${smark[pct]}$RST"
-echo -ne "$Font_Green$Font_B$(_center9 "$(_fmt_pct "${markinfo[total_pct]}")")"
-echo -ne "     "
-echo -ne "$(_center9 "$(_fmt_pct "${markinfo[cpu_pct]}")")"
-echo -ne "     "
-echo -ne "$(_center9 "$(_fmt_pct "${markinfo[gpu_pct]}")")"
-echo -ne "     "
-echo -ne "$(_center9 "$(_fmt_pct "${markinfo[mem_pct]}")")"
-echo -ne "     "
-echo -ne "$(_center9 "$(_fmt_pct "${markinfo[disk_pct]}")")$RST\n"
 }
 show_tail(){
 echo -ne "\r$(printf '%80s'|tr ' ' '=')\n"
-echo -ne "\r$Font_I${stail[stoday]}${stail[today]}${stail[stotal]}${stail[total]}$Font_Suffix\n"
 echo -e ""
 }
 get_opts(){

@@ -1,160 +1,79 @@
 <p align="center">
-<img src="https://hits.xykt.de/hardware.svg?action=view&count_bg=%2379C83D&title_bg=%23555555&title=Runs&edge_flat=false"/> 
-<img src="https://hits.xykt.de/hardware_github.svg?action=hit&count_bg=%233DC8C0&title_bg=%23555555&title=Visits&edge_flat=false"/> 
-<a href="/LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="license" /></a>  
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="license" /></a>
 </p>
 
-## 硬件质量体检脚本  -  [Hardware Quality Check Script (EN)](https://github.com/xykt/HardwareQuality/blob/main/README_EN.md)
+## 硬件质量体检脚本 - [Hardware Quality Check Script (EN)](README_EN.md)
 
-**支持OS/Platform：Ubuntu | Debian | Linux Mint | Fedora | Red Hat Enterprise Linux (RHEL) | CentOS | Arch Linux | Manjaro | Alpine Linux | AlmaLinux | Rocky Linux | Anolis OS | Alibaba Cloud Linux | SUSE Linux | openSUSE | Void Linux | Windows (via Docker)**
+本仓库基于 `xykt/HardwareQuality` 变更协议前的 **AGPL-3.0** 版本分叉维护（[ningyvu/HardwareQuality](https://github.com/ningyvu/HardwareQuality)），移除了赞助商横幅与第三方上报，接入自建 `nodequality.org` IP 检测接口，并增强了 `NQENV` 宿主机元数据透传（供 [NodeQuality](https://github.com/ningyvu/NodeQuality) 在 BenchOS 沙箱内准确读取宿主机系统信息）。
+
+**支持 OS/Platform：Ubuntu | Debian | Linux Mint | Fedora | Red Hat Enterprise Linux (RHEL) | CentOS | Arch Linux | Manjaro | Alpine Linux | AlmaLinux | Rocky Linux | Anolis OS | Alibaba Cloud Linux | SUSE Linux | openSUSE | Void Linux**
 
 - 中英文双语言支持
 - 精美排版，直观显示，多终端单屏优化展示，便于截图分享
-- 服务器/VPS虚拟机/容器/裸金属包络ARM/AMD多架构设备
-- CPU/GPU/内存/硬盘/主板/声卡/网卡等全面的硬件信息采集
-- 自动化sysbench/fio/Geekbench针对CPU/GPU/内存/硬盘作全面测评，可视化基准对比，性能一目了然
-- 自动识别操作系统发行版、内核版本与运行环境，了解系统运行状态
-- 主板：采集主板型号、BIOS信息与板载设备，包括声卡网卡等，适用于服务器与工控设备识别
-- CPU：全面解析CPU型号、架构、核心、线程数与频率信息，烤机测试直观了解性能，同时监测烤机温度，方便评估优化
-- 显卡：自动识别独立显卡与集成显卡，解析厂商与设备信息，分析驱动环境，监测温度，直观评分
-- 内存：获取总容量、已用/可用内存及使用率，统计内存插槽与条数，测试带宽与延迟，适配多通道与服务器内存配置
-- 硬盘：支持SATA/NVMe/RAID设备识别，自动匹配挂载点与测试设备，解析SMART/NVMe健康数据，通过fio性能测试完整模拟CrystalDiskMark/ATTO可视化测试工况
-- Json输出便于大数据分析
-
-#### 屏幕截图
-|标准测试|
-| ---------------- |
-|![test](https://github.com/xykt/HardwareQuality/raw/main/res/test_cn.png)|
-
-|硬盘模式|深度模式|
-| ---------------- | ---------------- |
-|![disk](https://github.com/xykt/HardwareQuality/raw/main/res/disk_cn.png)|![disk](https://github.com/xykt/HardwareQuality/raw/main/res/verbose_cn.png)|
+- 支持服务器 / VPS 虚拟机 / 容器 / 裸金属，覆盖 x86_64 与 ARM64 架构
+- CPU / GPU / 内存 / 硬盘 / 主板 / 声卡 / 网卡等全面硬件信息采集
+- 自动化 `sysbench` / `fio` / `Geekbench5` 测评，直观展示加权硬件评分
+- 自动识别操作系统发行版、内核版本、虚拟化类型、区域设置与运行状态
+- 支持 SATA / NVMe / RAID 设备识别、SMART/NVMe 健康度解析与 `fio` 多工况读写测试
+- 支持 JSON 输出与 ANSI / JSON / 纯文本文件导出
 
 ## 使用方法
 
-### 便捷模式：交互界面
-
-![Hardware](https://github.com/xykt/ScriptMenu/raw/main/res/Hardware_CN.png)
-
-##### Bash：
-````bash
-bash <(curl -Ls https://Check.Place) -H
-````
-
-##### Docker：
-- Linux
-````bash
-docker run --rm -it --privileged --net=host --pid=host -v /:/host:ro xykt/check -H && docker rmi xykt/check > /dev/null 2>&1
-````
-
-- Windows (CMD)
-````bash
-docker run --rm -it --privileged xykt/check -H & docker rmi xykt/check > NUL 2>&1
-````
-*Windows架构限制无法获得完整硬件信息*
-
-### 高级模式：参数运行
-
-![Help](https://github.com/xykt/HardwareQuality/raw/main/res/help.png)
-
 ##### 标准检测：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place)
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh)
+```
 
 ##### 快速模式：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -F
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -F
+```
 
 ##### 硬盘模式：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -D
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -D
+```
 
 ##### 深度模式：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -V
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -V
+```
 
 ##### 指定硬盘检测路径：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -d /path/to/testdir
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -d /path/to/testdir
+```
 
 ##### 跳过任意章节：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -S 1234567
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -S 1234567
+```
 
 ##### 中英文双语支持：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -l cn|en
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -l cn|en
+```
 
-##### Json输出（[输出示例](https://github.com/xykt/HardwareQuality/blob/main/res/output.json)）：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -j
-````
+##### JSON 输出（[输出示例](res/output.json)）：
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -j
+```
 
-##### 输出报告ANSI/JSON/纯文本至文件：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -o /path/to/file.ansi
-bash <(curl -Ls https://Hardware.Check.Place) -o /path/to/file.json
-bash <(curl -Ls https://Hardware.Check.Place) -o /path/to/file.txtoranyother
-````
+##### 输出报告 ANSI / JSON / 纯文本至文件：
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -o /path/to/file.ansi
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -o /path/to/file.json
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -o /path/to/file.txt
+```
 
-##### 跳过检测系统及安装依赖：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -n
-````
+##### 其他常用参数：
+- `-n`：跳过系统检测及依赖安装
+- `-y`：自动安装依赖
+- `-f`：报告展示完整 IP 地址及路径信息
+- `-p`：隐私模式（禁用会上传结果的 Geekbench5 测试，确保零上传）
+- `-h`：查看完整帮助信息
 
-##### 自动安装依赖：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -y
-````
+## 致谢与协议
 
-##### 报告展示完整IP地址及路径信息：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -f
-````
-
-##### 隐私模式——禁用在线报告生成功能：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -p
-````
-*由于Geekbench5会强制上传测试结果，因此隐私模式会禁用Geekbench5测试，严格确保0上传*
-
-##### Docker（支持运行参数，须在```&```前插入）（不建议）：
-- Linux命令行
-````bash
-docker run --rm -it --privileged --net=host --pid=host -v /:/host:ro xykt/hardwarequality && docker rmi xykt/hardwarequality > /dev/null 2>&1
-````
-
-- Windows (CMD)
-````cmd
-docker run --rm -it --privileged xykt/hardwarequality & docker rmi xykt/hardwarequality > NUL 2>&1
-````
-*Windows架构限制无法获得完整硬件信息*
-
-## 脚本更新
-
-2026/02/05 16:50 增加HQ硬件加权评分功能
-
-2026/01/28 20:00 更新深度模式，展示全部测试细节
-
-2026/01/16 00:00 脚本发布
-
-## 脚本贡献
-
-**Acknowledgments:**
-
-- 感谢[酒神@Nodeseek](https://www.nodeseek.com/space/9#/general)，你为脚本提供了技术支持及宝贵建议
-
-**Stars History:**
-
-![Stargazers over time](https://star.xykt.de/xykt/HardwareQuality.svg?width=1024&height=400&maxRequestPages=20&xTicks=9&yTicks=6&showTitle=false&samplePointRadius=4&lineColor=darkred&samplePointColor=darkred&fillColor=darkred)
-
-**Daily Runs History:**
-
-![daily_runs_history](https://hits.xykt.de/history/hardware.svg?days=46&chartType=bar&title=硬件质量脚本每日运行量统计&width=1024&height=400&color=darkred)
+- 本项目遵循 **AGPL-3.0** 协议开源，源自 [xykt/HardwareQuality](https://github.com/xykt/HardwareQuality) 在 AGPL-3.0 协议下发布的版本。
+- 感谢 [酒神@Nodeseek](https://www.nodeseek.com/space/9#/general) 对原版脚本提供的技术支持与建议。

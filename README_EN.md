@@ -1,160 +1,74 @@
 <p align="center">
-<img src="https://hits.xykt.de/hardware.svg?action=view&count_bg=%2379C83D&title_bg=%23555555&title=Runs&edge_flat=false"/> 
-<img src="https://hits.xykt.de/hardware_github.svg?action=hit&count_bg=%233DC8C0&title_bg=%23555555&title=Visits&edge_flat=false"/> 
-<a href="/LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="license" /></a>  
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="license" /></a>
 </p>
 
-## Hardware Quality Check Script  -  [硬件质量体检脚本 (CN)](https://github.com/xykt/HardwareQuality)
+## Hardware Quality Check Script - [硬件质量体检脚本 (CN)](README.md)
 
-**Supported OS / Platforms: Ubuntu | Debian | Linux Mint | Fedora | Red Hat Enterprise Linux (RHEL) | CentOS | Arch Linux | Manjaro | Alpine Linux | AlmaLinux | Rocky Linux | Anolis OS | Alibaba Cloud Linux | SUSE Linux | openSUSE | Void Linux | Windows (via Docker)**
+This repository is an **AGPL-3.0** fork maintained at [ningyvu/HardwareQuality](https://github.com/ningyvu/HardwareQuality), based on `xykt/HardwareQuality` prior to its license change. Sponsor banners and upstream report uploads have been removed, IP detection uses `nodequality.org`, and `NQENV` host metadata passthrough has been expanded for accurate host reporting inside [NodeQuality](https://github.com/ningyvu/NodeQuality)'s BenchOS sandbox.
+
+**Supported OS / Platforms: Ubuntu | Debian | Linux Mint | Fedora | Red Hat Enterprise Linux (RHEL) | CentOS | Arch Linux | Manjaro | Alpine Linux | AlmaLinux | Rocky Linux | Anolis OS | Alibaba Cloud Linux | SUSE Linux | openSUSE | Void Linux**
 
 - Bilingual support (Chinese / English)
-- Elegant layout with intuitive presentation, optimized for single-screen display across multiple terminals, easy to screenshot and share
-- Supports servers / VPS virtual machines / containers / bare metal, covering ARM and AMD multi-architecture devices
-- Comprehensive hardware information collection for CPU / GPU / memory / disks / motherboard / sound card / network card, etc.
-- Automated sysbench / fio / Geekbench tests for CPU / GPU / memory / disks, with visual benchmark comparison for clear performance insight
-- Automatically detects operating system distribution, kernel version, and runtime environment to understand system status
-- Motherboard: Collects motherboard model, BIOS information, and onboard devices including sound cards and network cards; suitable for server and industrial equipment identification
-- CPU: Fully parses CPU model, architecture, cores, threads, and frequency; stress testing provides intuitive performance insight while monitoring temperature for optimization evaluation
-- GPU: Automatically detects discrete and integrated GPUs, parses vendor and device information, analyzes driver environment, monitors temperature, and provides intuitive scoring
-- Memory: Retrieves total, used/available memory and usage rate; counts memory slots and modules; tests bandwidth and latency; adapts to multi-channel and server memory configurations
-- Disk: Supports SATA / NVMe / RAID device detection, automatically matches mount points with test devices, parses SMART / NVMe health data, and uses fio performance tests to fully simulate CrystalDiskMark / ATTO visual test workloads
-- JSON output for big data analysis
-
-#### Screenshots
-| Standard Test |
-| ---------------- |
-| ![test](https://github.com/xykt/HardwareQuality/raw/main/res/test_en.png) |
-
-| Disk Mode | Verbose Mode |
-| ---------------- | ---------------- |
-| ![disk](https://github.com/xykt/HardwareQuality/raw/main/res/disk_en.png) | ![disk](https://github.com/xykt/HardwareQuality/raw/main/res/verbose_en.png) |
+- Clean, single-screen optimized terminal formatting
+- Supports servers / VPS / containers / bare metal on x86_64 and ARM64
+- Comprehensive hardware info collection for motherboard, CPU, GPU, memory, disks, and NICs
+- Automated `sysbench` / `fio` / `Geekbench5` benchmarking with weighted hardware scoring
+- Host OS, kernel, virtualization, locale, timezone, SMART/NVMe health, and RAID detection
+- JSON output and ANSI / JSON / plain-text file export
 
 ## Usage
 
-### Easy Mode: Interactive Interface
-
-![Hardware](https://github.com/xykt/ScriptMenu/raw/main/res/Hardware_EN.png)
-
-##### Bash：
-````bash
-bash <(curl -Ls https://Check.Place) -H
-````
-
-##### Docker：
-- Linux
-````bash
-docker run --rm -it --privileged --net=host --pid=host -v /:/host:ro xykt/check -H && docker rmi xykt/check > /dev/null 2>&1
-````
-
-- Windows (CMD)
-````bash
-docker run --rm -it --privileged xykt/check -H & docker rmi xykt/check > NUL 2>&1
-````
-*Due to Windows architecture limitations, full hardware information cannot be obtained*
-
-### Advanced Mode: Run with Parameters
-
-![Help](https://github.com/xykt/HardwareQuality/raw/main/res/help.png)
-
 ##### Standard Check:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place)
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -E
+```
 
 ##### Fast Mode:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -F
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -EF
+```
 
 ##### Disk Mode:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -D
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -ED
+```
 
 ##### Verbose Mode:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -V
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -EV
+```
 
 ##### Specify Disk Test Directory:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -d /path/to/testdir
-````
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -E -d /path/to/testdir
+```
 
-##### Skip specific sections:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -S 1234567
-````
+##### Skip Specific Sections:
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -E -S 1234567
+```
 
-##### Bilingual support:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -l cn|en
-````
+##### JSON Output ([Example Output](res/output.json)):
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -Ej
+```
 
-##### JSON output（[输出示例](https://github.com/xykt/HardwareQuality/blob/main/res/output.json)）：
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -j
-````
+##### Export Report to ANSI / JSON / Plain Text:
+```bash
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -E -o /path/to/file.ansi
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -E -o /path/to/file.json
+bash <(curl -sL https://github.com/ningyvu/HardwareQuality/raw/main/hardware.sh) -E -o /path/to/file.txt
+```
 
-##### Output report to file in ANSI/JSON/Text format:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -o /path/to/file.ansi
-bash <(curl -Ls https://Hardware.Check.Place) -o /path/to/file.json
-bash <(curl -Ls https://Hardware.Check.Place) -o /path/to/file.txtoranyother
-````
+##### Other Options:
+- `-l cn|en`: Select language
+- `-n`: Skip OS and dependency checks
+- `-y`: Auto-install dependencies
+- `-f`: Show full IP address and paths
+- `-p`: Privacy mode (disables Geekbench5 to ensure zero uploads)
+- `-h`: Show help
 
-##### Skip checking OS and dependencies:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -n
-````
+## Acknowledgments & License
 
-##### Auto-install dependencies:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -y
-````
-
-##### Display Full IP Address and Path Information in Report:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -f
-````
-
-##### Privacy mode - Disable online report link:
-````bash
-bash <(curl -Ls https://Hardware.Check.Place) -p
-````
-*Since Geekbench 5 forcibly uploads test results, Geekbench 5 testing is disabled in privacy mode to strictly ensure zero data uploads.*
-
-##### Docker (supports runtime arguments; insert them before the ```&```):
-- Linux命令行
-````bash
-docker run --rm -it --privileged --net=host --pid=host -v /:/host:ro xykt/hardwarequality && docker rmi xykt/hardwarequality > /dev/null 2>&1
-````
-
-- Windows (CMD)
-````cmd
-docker run --rm -it --privileged xykt/hardwarequality & docker rmi xykt/hardwarequality > NUL 2>&1
-````
-*Due to Windows architecture limitations, full hardware information cannot be obtained*
-
-## Script Updates
-
-2026/02/05 16:50 Add HQ Weighted Hardware Benchmark
-
-2026/01/28 20:00 Add verbose mode to show benchmark score details
-
-2026/01/16 00:00 Script Released
-
-## Contributions
-
-**Acknowledgments:**
-
-- Thanks to [酒神@Nodeseek](https://www.nodeseek.com/space/9#/general) for technical support and valuable feedback.
-
-**Stars History:**
-
-![Stargazers over time](https://star.xykt.de/xykt/HardwareQuality.svg?width=1024&height=400&maxRequestPages=20&xTicks=9&yTicks=6&showTitle=false&samplePointRadius=4&lineColor=darkred&samplePointColor=darkred&fillColor=darkred)
-
-**Daily Runs History:**
-
-![daily_runs_history](https://hits.xykt.de/history/hardware.svg?days=46&chartType=bar&title=Daily%20Runs%20of%20Hardware%20Quality%20Script&width=1024&height=400&color=darkred)
+- Licensed under **AGPL-3.0**, forked from [xykt/HardwareQuality](https://github.com/xykt/HardwareQuality) (AGPL-3.0 release).
+- Thanks to [酒神@Nodeseek](https://www.nodeseek.com/space/9#/general) for technical support and feedback on the original script.

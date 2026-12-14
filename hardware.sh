@@ -933,7 +933,7 @@ local temp_info="$Font_Cyan$Font_B${sinfo[virt]}$Font_Suffix"
 show_progress_bar "$temp_info" $((55-${sinfo[lvirt]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
-osinfo[virt]="$(detect_virt)"
+[[ -z ${osinfo[virt]} ]]&&osinfo[virt]="$(detect_virt)"
 osinfo[virt_kind]="$(classify_virt_kind "${osinfo[virt]}")"
 }
 calc_uptime(){
@@ -964,7 +964,7 @@ local temp_info="$Font_Cyan$Font_B${sinfo[os]}$Font_Suffix"
 show_progress_bar "$temp_info" $((55-${sinfo[los]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
-osinfo[os]="$(grep '^PRETTY_NAME=' /etc/os-release 2>/dev/null|cut -d= -f2|tr -d '"')"
+[[ -z ${osinfo[os]} ]]&&osinfo[os]="$(grep '^PRETTY_NAME=' /etc/os-release 2>/dev/null|cut -d= -f2|tr -d '"')"
 osinfo[kernel]="$(uname -r)"
 osinfo[arch]="$(uname -m)"
 calc_uptime
@@ -977,7 +977,7 @@ sos[load15]="$(colorize_load "${osinfo[load15]}" "$cpu_cores")"
 if [[ -z ${osinfo[user]} ]];then
 local tmpuc=""
 if command -v loginctl >/dev/null 2>&1;then
-tmpuc="$(loginctl list-users 2>/dev/null|tail -n +2|wc -l|tr -d ' ')"
+tmpuc="$(loginctl list-users --no-legend 2>/dev/null|awk 'NF{c++} END{print c+0}')"
 [[ $tmpuc -gt 0 ]]&&osinfo[user]="$tmpuc"
 elif [[ "$(uname -s)" == "Darwin" ]];then
 tmpuc="$(stat -f '%Su' /dev/console 2>/dev/null|wc -l|tr -d ' ')"
@@ -1007,12 +1007,16 @@ osinfo[svcr]=""
 osinfo[svct]=""
 fi
 fi
+if [[ -z ${osinfo[lang]} ]];then
 local osloc=""
 if command -v localectl >/dev/null 2>&1;then
 osloc="$(timeout 2 localectl status 2>/dev/null|awk -F= '/System Locale/ {print $2}'|head -n1)"
 fi
 if [[ -z $osloc && -r /etc/locale.conf ]];then
 osloc="$(grep -E '^(LANG|LC_CTYPE)=' /etc/locale.conf|head -n1|cut -d= -f2)"
+fi
+if [[ -z $osloc && -r /etc/default/locale ]];then
+osloc="$(grep -E '^(LANG|LC_CTYPE)=' /etc/default/locale|head -n1|cut -d= -f2)"
 fi
 if [[ -z $osloc ]];then
 osloc="$(locale 2>/dev/null|awk -F= '/^LANG=/ {print $2}')"
@@ -1027,6 +1031,8 @@ osinfo[lang]="${osloc%%.*}"
 osinfo[charset]="${osloc#*.}"
 [[ ${osinfo[charset]} == "$osloc" ]]&&osinfo[charset]="UTF-8"
 fi
+fi
+if [[ -z ${osinfo[tz]} && -z ${osinfo[tz_abbr]} && -z ${osinfo[tz_offset]} ]];then
 osinfo[tz]=""
 if command -v timedatectl >/dev/null 2>&1;then
 local tmptz="$(timeout 2 timedatectl show -p Timezone --value 2>/dev/null)"
@@ -1043,6 +1049,7 @@ fi
 [[ ${osinfo[tz]} == "UTC " ]]&&true
 osinfo[tz_abbr]="$(date +%Z 2>/dev/null)"
 osinfo[tz_offset]="$(date +%z 2>/dev/null)"
+fi
 }
 get_mb(){
 local temp_info="$Font_Cyan$Font_B${sinfo[mb]}$Font_Suffix"
@@ -2197,6 +2204,7 @@ trap "kill_progress_bar" RETURN
 local total used avail p_used p_avail
 local name rota size_b type smart_out
 local idx=0
+if [[ -z ${diskinfo[total]} ]];then
 read -r total used avail p_used p_avail < <(df -B1 -P 2>/dev/null|awk '
             BEGIN {
                 skip["tmpfs"]
@@ -2252,6 +2260,7 @@ diskinfo[used]=$used
 diskinfo[avail]=$avail
 diskinfo[p_used]=$p_used
 diskinfo[p_avail]=$p_avail
+fi
 while read -r name rota size_b;do
 ((idx++))
 local dev="/dev/$name"
